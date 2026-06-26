@@ -24,11 +24,11 @@ binlog2sql当前是业界使用最广泛的MySQL回滚工具，下面对my2sql�
 
 # 快速开始
 ### 执行闪回操作具体操作流程
-[https://blog.csdn.net/liuhanran/article/details/107426162](https://blog.csdn.net/liuhanran/article/details/107426162)
+[https://github.com/ggbond078/my2sql](https://github.com/ggbond078/my2sql)
 ### 解析binlog生成标准SQL
-[https://blog.csdn.net/liuhanran/article/details/107427204](https://blog.csdn.net/liuhanran/article/details/107427204)
+[https://github.com/ggbond078/my2sql](https://github.com/ggbond078/my2sql)
 ### 解析binlog 统计DML、长事务与大事务分析
-[https://blog.csdn.net/liuhanran/article/details/107427391](https://blog.csdn.net/liuhanran/article/details/107427391)
+[https://github.com/ggbond078/my2sql](https://github.com/ggbond078/my2sql)
 
 
 
@@ -190,12 +190,12 @@ default false, this is, use changed columns to build set part, use primary/uniqu
 ```
 
 # 下载二进制版本
- + 有编译好的linux版本(CentOS release 7.x)  [点击下载Linux版](https://github.com/liuhr/my2sql/blob/master/releases/centOS_release_7.x/my2sql)
+ + 有编译好的linux版本(CentOS release 7.x)  [点击下载Linux版](https://github.com/ggbond078/my2sql/blob/master/releases/centOS_release_7.x/my2sql)
 
 # 编译安装
 ```
 cd $GOPATH/src
-git clone https://github.com/liuhr/my2sql.git
+git clone https://github.com/ggbond078/my2sql.git
 cd my2sql/
 go build .
 ```
