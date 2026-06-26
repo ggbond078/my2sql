@@ -162,7 +162,7 @@ func GenForwardRollbackSqlFromBinEvent(i uint, cfg *ConfCmd, wg *sync.WaitGroup)
 				sqlArr = GenUpdateSqlsForOneRowsEvent(posStr, colsTypeNameFromMysql, colsTypeName, ev.BinEvent, colsDef, uniqueKeyIdx, cfg.FullColumns, false, cfg.SqlTblPrefixDb)
 			}
 		} else {
-			fmt.Println("unsupported query type %s to generate 2sql|rollback sql, it should one of insert|update|delete. %s", ev.SqlType, ev.MyPos.String())
+			log.Errorf("unsupported query type %s to generate 2sql|rollback sql, it should one of insert|update|delete. %s", ev.SqlType, ev.MyPos.String())
 			continue
 		}
 		currentSqlForPrint = ForwardRollbackSqlOfPrint{sqls: sqlArr,
@@ -229,7 +229,7 @@ func PrintExtraInfoForForwardRollbackupSql(cfg *ConfCmd, wg *sync.WaitGroup) {
 		if _, ok := fhArr[tmpFileName]; !ok {
 			FH, err = os.OpenFile(tmpFileName, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0644)
 			if err != nil {
-
+				log.Fatalf("fail to open file %s: %v", tmpFileName, err)
 			}
 			bufFH = bufio.NewWriter(FH)
 			fhArrBuf[tmpFileName] = bufFH
@@ -290,28 +290,29 @@ func PrintExtraInfoForForwardRollbackupSql(cfg *ConfCmd, wg *sync.WaitGroup) {
 
 func GetForwardRollbackSqlFileName(schema string, table string, filePerTable bool, outDir string, ifRollback bool, binlog string, ifTmp bool) string {
 
-	_, idx := GetBinlogBasenameAndIndex(binlog)
+	// 直接使用 binlog 文件名（去掉扩展名）作为 SQL 文件名的一部分
+	binlogBaseName := strings.TrimSuffix(binlog, filepath.Ext(binlog))
 
 	if ifRollback {
 		if ifTmp {
 			if filePerTable {
-				return filepath.Join(outDir, fmt.Sprintf(".%s.%s.%s.%d.sql", schema, table, RollbackSqlFileNamePrefix, idx))
+				return filepath.Join(outDir, fmt.Sprintf(".%s.%s.%s.%s.sql", schema, table, RollbackSqlFileNamePrefix, binlogBaseName))
 			} else {
-				return filepath.Join(outDir, fmt.Sprintf(".%s.%d.sql", RollbackSqlFileNamePrefix, idx))
+				return filepath.Join(outDir, fmt.Sprintf(".%s.%s.sql", RollbackSqlFileNamePrefix, binlogBaseName))
 			}
 
 		} else {
 			if filePerTable {
-				return filepath.Join(outDir, fmt.Sprintf("%s.%s.%s.%d.sql", schema, table, RollbackSqlFileNamePrefix, idx))
+				return filepath.Join(outDir, fmt.Sprintf("%s.%s.%s.%s.sql", schema, table, RollbackSqlFileNamePrefix, binlogBaseName))
 			} else {
-				return filepath.Join(outDir, fmt.Sprintf("%s.%d.sql", RollbackSqlFileNamePrefix, idx))
+				return filepath.Join(outDir, fmt.Sprintf("%s.%s.sql", RollbackSqlFileNamePrefix, binlogBaseName))
 			}
 		}
 	} else {
 		if filePerTable {
-			return filepath.Join(outDir, fmt.Sprintf("%s.%s.%s.%d.sql", schema, table, ForwardSqlFileNamePrefix, idx))
+			return filepath.Join(outDir, fmt.Sprintf("%s.%s.%s.%s.sql", schema, table, ForwardSqlFileNamePrefix, binlogBaseName))
 		} else {
-			return filepath.Join(outDir, fmt.Sprintf("%s.%d.sql", ForwardSqlFileNamePrefix, idx))
+			return filepath.Join(outDir, fmt.Sprintf("%s.%s.sql", ForwardSqlFileNamePrefix, binlogBaseName))
 		}
 
 	}

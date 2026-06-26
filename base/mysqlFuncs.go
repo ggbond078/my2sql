@@ -4,6 +4,7 @@ import (
 	"database/sql"
 	"fmt"
 	"strings"
+	"sync"
 	"github.com/juju/errors"
 	"github.com/siddontang/go-log/log"
 	toolkits "my2sql/toolkits"
@@ -51,7 +52,7 @@ type TblInfoJson struct {
 }
 
 type TablesColumnsInfo struct {
-	//lock       *sync.RWMutex
+	lock       sync.RWMutex
 	tableInfos map[string]*TblInfoJson //{db.tb:TblInfoJson}}
 }
 
@@ -103,6 +104,15 @@ func CreateMysqlCon(mysqlUrl string) (*sql.DB, error) {
 
 func (this *TablesColumnsInfo) GetTbDefFromDb(cfg *ConfCmd, dbname string, tbname string) {
 	//get table columns from DB
+	this.lock.Lock()
+	defer this.lock.Unlock()
+
+	// Double-check after acquiring write lock
+	tbKey := GetAbsTableName(dbname, tbname)
+	if _, ok := this.tableInfos[tbKey]; ok {
+		return
+	}
+
 	var err error
 	if cfg.FromDB == nil {
 		sqlUrl := GetMysqlUrl(cfg)
@@ -308,10 +318,14 @@ func  (this *TablesColumnsInfo) GetTableColumns(db *sql.DB, dbname string, tbnam
 
 func (this *TablesColumnsInfo) GetTableInfoJson(schema string, table string) (*TblInfoJson, error) {
 	tbKey := GetAbsTableName(schema, table)
+	this.lock.RLock()
 	tbDefsJson, ok := this.tableInfos[tbKey]
+	this.lock.RUnlock()
 	if !ok {
 		this.GetTbDefFromDb(GConfCmd, schema, table)
+		this.lock.RLock()
 		tbDefsJson, ok = this.tableInfos[tbKey]
+		this.lock.RUnlock()
 		if !ok {
 			return &TblInfoJson{}, fmt.Errorf("table struct not found for %s, maybe it was dropped. Skip it", tbKey)
 		}

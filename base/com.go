@@ -40,7 +40,11 @@ func (this *MyBinEvent) CheckBinEvent(cfg *ConfCmd, ev *replication.BinlogEvent,
 
 	if ev.Header.EventType == replication.ROTATE_EVENT {
 		rotatEvent := ev.Event.(*replication.RotateEvent)
-		*currentBinlog = string(rotatEvent.NextLogName)
+		// In repl mode, update currentBinlog when master rotates binlog.
+		// In file mode, keep the original local filename to avoid output sql files being split by rotate event.
+		if cfg.Mode != "file" {
+			*currentBinlog = string(rotatEvent.NextLogName)
+		}
 		this.IfRowsEvent = false
 		return C_reContinue
 	}

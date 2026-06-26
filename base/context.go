@@ -159,6 +159,7 @@ type ConfCmd struct {
 	BiglongFH *os.File
 
 	BinlogStreamer *replication.BinlogStreamer
+	ReplSyncer     *replication.BinlogSyncer
 	FromDB         *sql.DB
 }
 

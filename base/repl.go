@@ -12,6 +12,11 @@ import (
 
 func ParserAllBinEventsFromRepl(cfg *ConfCmd) {
 	defer cfg.CloseChan()
+	defer func() {
+		if cfg.ReplSyncer != nil {
+			cfg.ReplSyncer.Close()
+		}
+	}()
 
 	// When only -start-datetime is given (no explicit -start-file), query SHOW BINARY
 	// LOGS and binary-search to find the right starting file, skipping older files.
@@ -43,6 +48,7 @@ func NewReplBinlogStreamer(cfg *ConfCmd) *replication.BinlogStreamer {
 	}
 
 	replSyncer := replication.NewBinlogSyncer(replCfg)
+	cfg.ReplSyncer = replSyncer
 
 	syncPosition := mysql.Position{Name: cfg.StartFile, Pos: uint32(cfg.StartPos)}
 	replStreamer, err := replSyncer.StartSync(syncPosition)

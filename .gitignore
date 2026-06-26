@@ -7,3 +7,6 @@ main
 .vendor/go19
 /bin
 /build
+claude.md
+CLAUDE.md
+releases/my2sql_linux_amd64
