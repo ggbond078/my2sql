@@ -76,7 +76,7 @@ func (this BinFileParser) MyParseAllBinlogFiles(cfg *ConfCmd) {
 				//just parse one binlog
 				break
 			}
-			binlog = filepath.Join(cfg.BinlogDir, GetNextBinlog(binBaseName, binBaseIndx))
+			binlog = filepath.Join(cfg.BinlogDir, GetNextBinlogFromName(binlog))
 			if !toolkits.IsFile(binlog) {
 				log.Info(fmt.Sprintf("%s not exists nor a file\n", binlog))
 				break

@@ -79,7 +79,7 @@ func GetBinlogBasenameAndIndex(binlog string) (string, int) {
 		log.Fatalf("parse binlog file index number error %v", err)
 	}
 	indx := int(n)
-	baseName := strings.Join(arr[0:cnt-1], "")
+	baseName := strings.Join(arr[0:cnt-1], ".")
 	return baseName, indx
 }
 
@@ -97,9 +97,32 @@ func IsUnsigned(filed string) bool {
 
 func GetNextBinlog(baseName string, indx int) string {
 	indx++
-	//idxStr := strconv.Itoa(indx)
 	idxStr := fmt.Sprintf("%06d", indx)
 	return baseName + "." + idxStr
+}
+
+// GetNextBinlogFromName builds the next binlog filename based on the original
+// filename's index width. This handles non-standard widths (e.g. 7-digit
+// "0000103") that the simple %06d format in GetNextBinlog would mismatch.
+func GetNextBinlogFromName(origBinlog string) string {
+	binlogFile := filepath.Base(origBinlog)
+	ext := filepath.Ext(binlogFile)
+	if ext == "" || len(ext) <= 1 {
+		return GetNextBinlog(strings.TrimSuffix(binlogFile, ext), 0)
+	}
+	idxStr := ext[1:]
+	n, err := strconv.ParseUint(idxStr, 10, 32)
+	if err != nil {
+		return GetNextBinlog(strings.TrimSuffix(binlogFile, ext), 0)
+	}
+	baseName := strings.TrimSuffix(binlogFile, ext)
+	nextIdx := int(n) + 1
+	width := len(idxStr)
+	if width < 6 {
+		width = 6
+	}
+	formatStr := fmt.Sprintf("%%0%dd", width)
+	return baseName + "." + fmt.Sprintf(formatStr, nextIdx)
 }
 
 func GetDatetimeStr(sec int64, nsec int64, timeFmt string) string {
